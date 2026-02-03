@@ -37,8 +37,8 @@ private _action = [];
 	if ({(_x select 0) select 0 isEqualTo "bnb_es_fullHeal"} count (_object getVariable ["ace_interact_menu_actions", []]) == 0) then {
 		_action = [
 			"bnb_es_fullHeal",
-			"Full Heal",
-			"x\bnb_es\core\red-cross.paa",
+			"Full Heal",""
+			,
 			{
 				[player, player] call ace_medical_treatment_fnc_fullHeal;
 				hint "Healed!";

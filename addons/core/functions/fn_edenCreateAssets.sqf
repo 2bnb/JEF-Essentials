@@ -5,7 +5,7 @@
 	Creates mission slots, modules and markers.
 
 	Parameters:
-	0: _callsign - The platoon callsign that all sections will use <String>
+	0: _infantryCallsign - The platoon callsign that all sections will use <String>
 	1: _zeusCallsign - The callsign that HQ will use <String>
 	2: _camo - The camo the units will use <String>
 	3: _numberOfSections - The number of sections to spawn <Number>
@@ -20,9 +20,19 @@
 	Author:
 	Met
 ---------------------------------------------------------------------------- */
-params [["_callsign", "Raider", [""]], ["_zeusCallsign", "Monarch", [""]], ["_faction", "UK", [""]], ["_nation", "UK", [""]], ["_camo", "Mul", [""]], ["_numberOfSections", 3, [0]], ["_createDefaults", false, [false]]];
-if (_callsign == "") then {
-	_callsign = "Raider";
+params [["_infantryCallsign", "Raider", [""]], ["_pilotCallsign", "Longbow", [""]], ["_crewCallsign", "Knight", [""]], ["_zeusCallsign", "Monarch", [""]], ["_faction", "UK", [""]], ["_nation", "UK", [""]], ["_camo", "Mul", [""]], ["_side", "BluFor", [""]], ["_numberOfSections", 3, [0]], ["_numberOfPilots", 0, [0]], ["_numberOfCrew", 0, [0]], ["_createDefaults", false, [false]]];
+
+
+if (_infantryCallsign == "") then {
+	_infantryCallsign = "Raider";
+};
+
+if (_pilotCallsign == "") then {
+	_pilotCallsign = "Longbow";
+};
+
+if (_crewCallsign == "") then {
+	_crewCallsign = "Knight";
 };
 
 if (_zeusCallsign == "") then {
@@ -40,16 +50,32 @@ if (_faction == "") then {
 if (_nation == "") then {
 	_nation = "UK";
 };
+
+if (_side == "") then {
+	_side = "BluFor";
+};
+
+_sideClass = "West";
+
+switch (_side) do {
+    case "BluFor": { _sideClass = "West"; };
+    case "OpFor":  { _sideClass = "East"; };
+    case "IndFor": { _sideClass = "Indep"; };
+    default { _sideClass = "West"; };
+};
+
 _Arsenal = format ["BNB_FA_Resupply_Arsenal_%1", _faction];
-_factionClass = format["BNB_FA_%1_%2", _nation, _camo];	
-_sectionClass = format["BNB_FA_%1_Section_%2", _nation, _camo];
-_commandClass = format["BNB_FA_%1_Command_%2", _nation, _camo];
-_defaultClass = format["BNB_FA_%1_Default_%2", _nation, _camo];
-_zeusClass = format["BNB_FA_%1_Zeus_%2", _nation, _camo];
+_groupClass = format["BNB_FA_%1_Group_%2", _nation, _side];
+_factionClass = format["BNB_FA_%1_%2_%3", _nation, _camo, _side];	
+_sectionClass = format["BNB_FA_%1_Player_Section_%2_%3", _nation, _camo, _side];
+_pilotClass = format["BNB_FA_%1_Pilot_%2_%3", _nation, _camo, _side];
+_crewClass = format["BNB_FA_%1_Crew_%2_%3", _nation, _camo, _side];
+_commandClass = format["BNB_FA_%1_Command_Fireteam_%2_%3", _nation, _camo, _side];
+_defaultClass = format["BNB_FA_%1_Default_%2_%3", _nation, _camo, _side];
+_zeusClass = format["BNB_FA_%1_Zeus_%2_%3", _nation, _camo, _side];
 
 
 
-(format ['CS:%1, ZCS:%2, Fac:%3, Nat:%4, C:%5, Num:%6, Def:%7, Arsenal:%8', _callsign, _zeusCallsign, _faction, _nation, _camo, _numberOfSections, _createDefaults, _Arsenal]) call BIS_fnc_3DENNotification; 
 
 
 _centralPos = screenToWorld [0.5, 0.5];
@@ -85,16 +111,6 @@ _entities =
 		["ControlMp", true],
 		["name", "HC3"]
 	],
-		[
-		["Object", _Arsenal, _spawnPos vectorAdd [-3, 6]],
-		["allowDamage", false],
-		["ArsenalObject", true]
-	],
-		[
-		["Object", _Arsenal, _spawnPos vectorAdd [-5, 6]],
-		["allowDamage", false],
-		["ArsenalObject", true]
-	],
 	[
 		["Logic", "ModuleCurator_F", _spawnPos vectorAdd [-3, 0]],
 		["ModuleCurator_F_Owner", "zeusOne"],
@@ -115,15 +131,50 @@ _entities =
 	]
 ];
 
-_sections =
-[
-	[
-		[configfile >> "CfgGroups" >> "West" >> "BNB_FA_Group" >> _factionClass >> _commandClass, _spawnPos vectorAdd [0, 0]],
-		"Command",
-		["description", format ["1: 1IC@%1 1-Actual", _callsign ]]
+_arsenals = 
+[ 
+	[ 
+		["Logic", "BNB_ES_Barracks_Module", _spawnPos vectorAdd [-2, 7]],
+		["BNB_ES_Barracks_Module_ArsenalFilter", _faction],
+		["ArsenalModule", true] 
+	], 
+	[ 
+		["Object", "BNB_FA_Resupply",
+		_spawnPos vectorAdd [-3, 7]],
+		["allowDamage", false], 
+		["ArsenalObject", true] 
 	],
+	[ 
+		["Object", "BNB_FA_Resupply",
+		_spawnPos vectorAdd [-5, 7]],
+		["allowDamage", false], 
+		["ArsenalObject", true] 
+	],
+	[ 
+		["Object", "BNB_FA_Resupply",
+		_spawnPos vectorAdd [-1, 7]],
+		["allowDamage", false], 
+		["ArsenalObject", true] 
+	],
+	[ 
+		["Object", "BNB_FA_Resupply",
+		_spawnPos vectorAdd [1, 7]],
+		["allowDamage", false], 
+		["ArsenalObject", true] 
+	]
+];
+
+_command = [
 	[
-		[configfile >> "CfgGroups" >> "West" >> "BNB_FA_Group" >> _factionClass >> _zeusClass, _spawnPos vectorAdd [-1, 0]],
+		[configfile >> "CfgGroups" >> _sideClass >> _groupClass >> _factionClass >> _commandClass, _spawnPos vectorAdd [0, 0]],
+		"Command",
+		["description", format ["1: 1IC@%1 1-Actual", _infantryCallsign ]]
+	]
+];
+
+_zeus = [
+	[
+		[configfile >> "CfgGroups" >> _sideClass >> _groupClass >> _factionClass >> _zeusClass, _spawnPos vectorAdd [-1, 0]],
 		"Zeus",
 		["description", format ["1: Zeus@%1", _zeusCallsign]]
 	]
@@ -141,12 +192,6 @@ _sections =
 	set3DENAttributes [[get3DENSelected "Group", "groupID", _attributeOne], [get3DENSelected "Object", "ControlMP", true]];
 	_groupComp = get3DENSelected "Object";
 	_group = _groupComp select 0;
-	if ((_attributeOne) == "Zeus") then {
-		leader _group set3DENAttribute ["name", "zeusOne"];
-		_asZeus = _groupComp select 1;
-		_asZeus set3DENAttribute ["description", "2: A.Zeus"];
-		_asZeus set3DENAttribute ["name", "zeusTwo"];
-	} else {
 		{
 			_unitDisplayName = [configfile >> "CfgVehicles" >> typeOf _x] call BIS_fnc_displayName;
 			if ("IC" in _unitDisplayName && !isFormationLeader _x) then {
@@ -155,14 +200,13 @@ _sections =
 				if (_x getUnitTrait "Medic") then {
 					_x set3DENAttribute ["description", "3: Medic"];
 				} else {
-					_x set3DENAttribute ["description", "4: Open"];
+					_x set3DENAttribute ["description", "4: JFO"];
 				};
 			};
 		} forEach units _group;
-	};
 	leader _group set3DENAttribute _attributeTwo;
 	set3DENSelected [];
-} forEach _sections;
+} forEach _command;
 
 {
 	_entity = _x select 0;
@@ -172,11 +216,27 @@ _sections =
 	_current = create3DENEntity _entity, _current set3DENAttribute _attributeOne, _current set3DENAttribute _attributeTwo, _current set3DENAttribute _attributeThree;
 	} forEach _entities;
 
+_arsenalModule = "";
+{
+	_arsenalObject = _x select 0;
+	_attributeOne = _x select 1;
+	_attributeTwo = _x select 2;
+	_attributeThree = _x select 3;
+	_current = create3DENEntity _arsenalObject, _current set3DENAttribute _attributeOne, _current set3DENAttribute _attributeTwo, _current set3DENAttribute _attributeThree;
+		if ((_attributeTwo select 0) == "ArsenalModule") then {
+		_arsenalModule = _current};
+		add3DENConnection ["Sync", [_arsenalModule], _current];
+
+}
+ forEach _arsenals;
+ 
+
+
 _num = 1;
 for "_i" from 1 to _numberOfSections do {
-	create3DENComposition [configfile >> "CfgGroups" >> "West" >> "BNB_FA_Group" >> _factionClass >> _sectionClass, _spawnPos vectorAdd [_num, 0, 0]];
+	create3DENComposition [configfile >> "CfgGroups" >> _sideClass >> _groupClass >> _factionClass >> _sectionClass, _spawnPos vectorAdd [_num, 0, 0]];
 	set3DENAttributes [[get3DENSelected "Group", "groupID", format ["1-%1 Sec", _i]], [get3DENSelected "Object", "ControlMP", true]];
-	_group = get3DENselected "Object" select 0;
+	_group = get3DENSelected "Object" select 0;
 	_ix = 3;
 	{
 		_unitDisplayName = [configfile >> "CfgVehicles" >> typeOf _x] call BIS_fnc_displayName;
@@ -195,17 +255,65 @@ for "_i" from 1 to _numberOfSections do {
 			};
 		};
 	} forEach units _group;
-	leader _group set3DENAttribute ["description", format ["1: 1IC@%1 1-%2", _callsign, _i]];
+	leader _group set3DENAttribute ["description", format ["1: 1IC@%1 1-%2", _infantryCallsign, _i]];
 	set3DENSelected [];
 	_num = _num + 2;
 };
+for "_i" from 1 to _numberOfPilots do {
+	create3DENComposition [configfile >> "CfgGroups" >> _sideClass >> _groupClass >> _factionClass >> _pilotClass, _spawnPos vectorAdd [_num, 0, 0]];
+	set3DENAttributes [[get3DENSelected "Group", "groupID", format ["%1 %2",_pilotCallsign, _i]], [get3DENSelected "Object", "ControlMP", true]];
+	_group = get3DENSelected "Object" select 0;
+	_ix = 1;
+	_pilotRoles = ["","Pilot","Co-Pilot","Gunner","Crew Chief"];
+	{
+		_unitDisplayName = [configfile >> "CfgVehicles" >> typeOf _x] call BIS_fnc_displayName;
+		if (!isFormationLeader _x) then {
+			_x set3DENAttribute ["description", format ["%1: %2", _ix, _pilotRoles select _ix]];
+		};
+		_ix = _ix+1;
+	} forEach units _group;
+	leader _group set3DENAttribute ["description", format ["1: Pilot@%1 %2", _pilotCallsign, _i]];
+	set3DENSelected [];
+	_num = _num + 1;
+};
+for "_i" from 1 to _numberOfCrew do {
+	create3DENComposition [configfile >> "CfgGroups" >> _sideClass >> _groupClass >> _factionClass >> _crewClass, _spawnPos vectorAdd [_num, 0, 0]];
+	set3DENAttributes [[get3DENSelected "Group", "groupID", format ["%1 %2",_crewCallsign, _i]], [get3DENSelected "Object", "ControlMP", true]];
+	_group = get3DENSelected "Object" select 0;
+		_ix = 1;
+		_crewRoles = ["","Commander","Driver","Gunner"];
+	{
+		_unitDisplayName = [configfile >> "CfgVehicles" >> typeOf _x] call BIS_fnc_displayName;
+		if (!isFormationLeader _x) then {
+			_x set3DENAttribute ["description", format ["%1: %2", _ix, _crewRoles select _ix]];
+		};
+		_ix = _ix+1;
+	} forEach units _group;
+	leader _group set3DENAttribute ["description", format ["1: Commander@%1 %2", _crewCallsign, _i]];
+	set3DENSelected [];
+	_num = _num + 1;
+};
 
-
+{
+	_configPath = _x select 0;
+	_attributeOne = _x select 1;
+	_attributeTwo = _x select 2;
+	create3DENComposition _configPath;
+	set3DENAttributes [[get3DENSelected "Group", "groupID", _attributeOne], [get3DENSelected "Object", "ControlMP", true]];
+	_groupComp = get3DENSelected "Object";
+	_group = _groupComp select 0;
+	leader _group set3DENAttribute ["name", "zeusOne"];
+	_asZeus = _groupComp select 1;
+	_asZeus set3DENAttribute ["description", "2: A.Zeus"];
+	_asZeus set3DENAttribute ["name", "zeusTwo"];
+	leader _group set3DENAttribute _attributeTwo;
+	set3DENSelected [];
+} forEach _zeus;
 
 
 // default Loadouts
 if (_createDefaults) then {
-	create3DENComposition [configfile >> "CfgGroups" >> "West" >> "BNB_FA_Group" >> _factionClass >> _defaultClass, _spawnPos vectorAdd [_num + 2, 3, 0]];
+	create3DENComposition [configfile >> "CfgGroups" >> _sideClass >> _groupClass >> _factionClass >> _defaultClass, _spawnPos vectorAdd [_num + 2, 3, 0]];
 	set3DENAttributes [[get3DENSelected "Group", "groupID", "Default Loadouts"], [get3DENSelected "Object", "BNB_ES_3den_Loadout", true]];
 	_groupComp = get3DENSelected "Object";
 	{

@@ -19,7 +19,13 @@
 };
 
 [{isClass (configFile >> "CfgPatches" >> "zen_custom_modules")},{
+	["JEF Modules", "Add Barracks Functions",
+	{
+		// Array of position AGLS, ObjNull or the object under the module as it's placed
+		params [["_position", [0,0,0], [[]], 3], ["_objectUnderCursor", objNull, [objNull]]];
 
+		[_position, _objectUnderCursor] call bnb_es_core_fnc_addBarracks;
+	}] call zen_custom_modules_fnc_register;
 	["JEF Modules", "Force Respawn All",
 	{
 		[] call bnb_es_core_fnc_forceRespawn;
@@ -32,7 +38,7 @@
 
 
 [{isClass (configFile >> "CfgPatches" >> "klpq_musicRadio") && isClass (configFile >> "CfgPatches" >> "zen_custom_modules")},{
-	["2BNB Modules", "Add Music Radio",
+	["JEF Modules", "Add Music Radio",
 	{
 		// Array of position AGLS, ObjNull or the object under the module as it's placed
 		params [["_position", [0,0,0], [[]], 3], ["_objectUnderCursor", objNull, [objNull]]];

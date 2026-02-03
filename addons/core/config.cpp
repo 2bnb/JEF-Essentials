@@ -19,8 +19,10 @@ class CfgPatches {
 			// When any of the addons is missing, pop-up warning will appear when launching the game.
 			requiredAddons[] = { "CBA_main", "cba_settings", "3DEN", "ace_arsenal", "ace_medical", "A3_Modules_F" };
 			// List of objects (CfgVehicles classes) contained in the addon. Important also for Zeus content (units and groups) unlocking.
-			units[] = {};
-			// List of weapons (CfgWeapons classes) contained in the addon.
+			units[] = {
+			// CfgEdenModules
+			"BNB_ES_Barracks_Module"
+		};			
 			weapons[] = {};
 			is3DENmod = 1;
 	};
@@ -38,8 +40,6 @@ class CfgFunctions {
 			class addFullHeal {};
 			class addSpectator {};
 			class changeSpeakVolume {};
-			class edenLoadSettings {};
-			class edenCreateAssets {};
 			class getCurators {};
 			class getDeadPlayers {};
 			class getDeployAnimations {};
@@ -51,8 +51,14 @@ class CfgFunctions {
 			class setDefaultLoadouts {};
 		};
 
+		class eden_modules {
+			file = "\x\bnb_es\core\functions\eden_modules";
+			class barracksModule {};
+		};
+
 		class zeus_modules {
 			file = "\x\bnb_es\core\functions\zeus_modules";
+			class addBarracks {};
 			class forceRespawn {};
 			class addMusicRadio {};
 		};
@@ -85,10 +91,12 @@ class Extended_PostInit_EventHandlers {
 #include "\x\bnb_es\core\configs\CfgDirectConnect.hpp"
 #include "\x\bnb_es\core\configs\CfgLadderTweak.hpp" // LadderTweak is currently commented out for conflict with another mod
 #include "\x\bnb_es\core\configs\CfgMedicalEquipment.hpp"
+#include "\x\bnb_es\core\configs\CfgEdenModules.hpp"
+/*
 class CfgVehicles {
 #include "\x\bnb_es\core\configs\CfgUnitTrainerTools.hpp"
 #include "\x\bnb_es\core\configs\CfgVehicleDeploy.hpp"
-};
+};*/
 #include "\x\bnb_es\core\configs\CfgZeusActions.hpp"
 #include "\x\bnb_es\core\configs\CfgEdenLoadouts.hpp"
 

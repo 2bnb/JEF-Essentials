@@ -1,8 +1,15 @@
 private _bnb_es_settings = [
 	[
+		"bnb_es_arsenal_objects",
+		"EDITBOX",
+		["Arsenal Objects", "Classnames, separated by commas and without double quotations, of objects that are spawnable by ""Add Filtered Arsenal"" module"],
+		["JEF Zeus", "Modules"],
+		"BNB_FA_Resupply"
+	],
+	[
 		"bnb_es_debug",
 		"CHECKBOX",
-		["Enable Debug", "Tick enable 2BNB debug messages to appear in RPT and systemChat"],
+		["Enable Debug", "Tick enable JEF debug messages to appear in RPT and systemChat"],
 		["JEF Common", "Development"],
 		false
 	],

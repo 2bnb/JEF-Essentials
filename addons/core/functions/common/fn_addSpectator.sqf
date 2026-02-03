@@ -37,8 +37,8 @@ private _action = [];
 	if ({(_x select 0) select 0 isEqualTo "bnb_es_spectate"} count (_object getVariable ["ace_interact_menu_actions", []]) == 0) then {
 		_action = [
 			"bnb_es_spectate",
-			"Spectate",
-			"x\bnb_es\core\camera.paa",
+			"Spectate",""
+			,
 			{[true, false, false] call ace_spectator_fnc_setSpectator;},
 			{true}
 		] call ace_interact_menu_fnc_createAction;
